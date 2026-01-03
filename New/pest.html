@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Pathology and Pest Detector</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better aesthetics and focus */
+        .card-bg {
+            background-color: #f7fee7; /* Light green/creamy background */
+        }
+        .main-button {
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .main-button:hover {
+            box-shadow: 0 10px 15px -3px rgba(34, 197, 94, 0.3), 0 4px 6px -4px rgba(34, 197, 94, 0.1);
+            transform: translateY(-1px);
+        }
+        .result-box {
+            border-left: 4px solid #4ade80; /* Green highlight for results */
+        }
+        #video-feed {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.75rem;
+            object-fit: cover;
+            display: none; /* Hidden by default */
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-sans">
+
+    <div class="w-full max-w-4xl bg-white rounded-xl shadow-2xl overflow-hidden card-bg transition-all duration-300">
+        <header class="p-6 md:p-8 bg-green-700 text-white">
+            <div class="flex items-center space-x-3 mb-2">
+                <img src="https://i.pinimg.com/736x/77/ac/fb/77acfbb1052aabd472f53b239f299ca3.jpg" alt="Togari-Pro Logo" class="w-8 h-8 rounded">
+                <h1 class="text-3xl font-extrabold">Plant Health Scanner</h1>
+            </div>
+            <p class="text-green-200">Upload an image or use your camera to instantly check for pests and diseases.</p>
+        </header>
+
+        <main class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <section class="space-y-6">
+                <h2 class="text-xl font-semibold text-gray-700 border-b pb-2">1. Capture or Upload Image</h2>
+                
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <label for="file-upload" class="flex-1 cursor-pointer main-button bg-green-700 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-center transition duration-200">
+                        Upload Image
+                    </label>
+                    <input type="file" id="file-upload" accept="image/*" class="hidden" onchange="handleImageSelect(event)">
+                    
+                    <button id="camera-toggle" onclick="toggleCamera()" class="flex-1 main-button bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-6 rounded-lg transition duration-200">
+                        Open Camera
+                    </button>
+                    
+                    <button id="camera-capture" onclick="captureImage()" class="flex-1 main-button bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg transition duration-200 hidden">
+                        Capture Photo
+                    </button>
+                </div>
+
+                <video id="video-feed" autoplay class="w-full h-64 bg-gray-200 rounded-xl shadow-inner"></video>
+                <canvas id="camera-canvas" class="hidden"></canvas>
+
+                <div class="mt-6">
+                    <h3 class="text-lg font-medium text-gray-600 mb-2">Image Preview</h3>
+                    <div id="preview-container" class="w-full h-64 bg-gray-100 border border-dashed border-gray-300 rounded-xl flex items-center justify-center p-2 overflow-hidden shadow-inner">
+                        <img id="image-preview" src="https://placehold.co/400x400/f0fdf4/3f6212?text=Image+or+Live+Capture" 
+                            alt="Image Preview" 
+                            class="max-w-full max-h-full object-contain rounded-lg">
+                    </div>
+                </div>
+
+                <button id="analyze-btn" onclick="analyzeImage()" class="w-full main-button bg-green-800 hover:bg-green-700 text-white font-bold py-4 rounded-lg text-xl transition duration-200 disabled:opacity-50" disabled>
+                    Analyze Image
+                </button>
+                <p id="loading-message" class="text-center text-sm text-green-700 font-semibold hidden">
+                    Processing image, please wait... (This may take a few moments)
+                </p>
+                <p id="error-message" class="text-center text-sm text-red-500 font-semibold hidden"></p>
+            </section>
+
+            <section class="space-y-6">
+                <h2 class="text-xl font-semibold text-gray-700 border-b pb-2">2. Analysis Results</h2>
+
+                <div id="results-container" class="space-y-6">
+                    <div class="bg-white p-4 rounded-lg result-box shadow-md">
+                        <p class="text-gray-500 italic">Upload an image and click 'Analyze Image' to see the diagnosis and recommended remedies here.</p>
+                    </div>
+                    </div>
+            </section>
+        </main>
+
+        <footer class="p-6 bg-gray-100 border-t border-gray-200 flex justify-center">
+            <a href="cultivation.html" class="flex items-center gap-2 px-8 py-3 bg-white border border-gray-300 rounded-full shadow-sm hover:shadow-md hover:bg-green-50 hover:text-green-800 hover:border-green-300 transition-all duration-200 font-bold text-gray-600 group">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 group-hover:-translate-x-1 transition-transform">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                </svg>
+                Back to Cultivation
+            </a>
+        </footer>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        
+        // --- Firebase Setup ---
+        // Global variables are provided by the canvas environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app;
+        let auth;
+
+        window.firebaseInitPromise = new Promise(async (resolve) => {
+            if (firebaseConfig) {
+                try {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                        console.log("Firebase signed in with custom token.");
+                    } else {
+                        await signInAnonymously(auth);
+                        console.log("Firebase signed in anonymously.");
+                    }
+                    window.userId = auth.currentUser?.uid || crypto.randomUUID();
+                    window.isAuthReady = true;
+                    console.log("Firebase Auth Ready. User ID:", window.userId);
+                    resolve(true);
+
+                } catch (error) {
+                    console.error("Firebase initialization or sign-in failed:", error);
+                    window.isAuthReady = false;
+                    resolve(false);
+                }
+            } else {
+                console.warn("Firebase config not available. Proceeding without full Firebase services.");
+                window.isAuthReady = true;
+                resolve(true);
+            }
+        });
+    </script>
+
+    <script>
+        // Store the captured image as a Base64 string
+        let capturedBase64Image = null;
+        let stream = null; // To hold the video stream
+
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const loadingMessage = document.getElementById('loading-message');
+        const errorMessage = document.getElementById('error-message');
+        const imagePreview = document.getElementById('image-preview');
+        const videoFeed = document.getElementById('video-feed');
+        const cameraCaptureBtn = document.getElementById('camera-capture');
+        const cameraToggleBtn = document.getElementById('camera-toggle');
+        
+        const MAX_IMAGE_SIZE = 1024; // Max width or height in pixels for resizing
+
+        // --- Utility Functions ---
+
+        /**
+         * Converts a File or Blob into a Base64 encoded string.
+         * @param {File | Blob} file 
+         * @returns {Promise<string>} Base64 data URL string.
+         */
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (error) => reject(error);
+            });
+        }
+
+        /**
+         * Retries a function with exponential backoff.
+         * @param {function} fn The function to execute.
+         * @param {number} retries The number of retries left.
+         */
+        async function withExponentialBackoff(fn, retries = 3) {
+            for (let i = 0; i <= retries; i++) {
+                try {
+                    return await fn();
+                } catch (error) {
+                    if (i === retries) {
+                        throw error;
+                    }
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    console.warn(`Request failed, retrying in ${delay / 1000}s...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        /**
+         * Resizes a Base64 image data URL to a maximum dimension and returns the new Base64 string.
+         * @param {string} dataUrl - The original image data URL.
+         * @returns {Promise<string>} - The resized Base64 data URL.
+         */
+        function resizeImage(dataUrl) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    let { width, height } = img;
+                    
+                    // Calculate new dimensions while maintaining aspect ratio
+                    if (width > height) {
+                        if (width > MAX_IMAGE_SIZE) {
+                            height = height * (MAX_IMAGE_SIZE / width);
+                            width = MAX_IMAGE_SIZE;
+                        }
+                    } else {
+                        if (height > MAX_IMAGE_SIZE) {
+                            width = width * (MAX_IMAGE_SIZE / height);
+                            height = MAX_IMAGE_SIZE;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    // Draw the image onto the canvas at the new size
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    // Return the new, compressed/resized image as JPEG (0.8 quality)
+                    resolve(canvas.toDataURL('image/jpeg', 0.8));
+                };
+                img.src = dataUrl;
+                // Resolve with original data if resize fails (e.g., image is corrupt)
+                img.onerror = () => resolve(dataUrl); 
+            });
+        }
+
+        // --- Camera Handling ---
+
+        /**
+         * Toggles the live camera stream.
+         */
+        async function toggleCamera() {
+            if (stream) {
+                // Stop camera (Close Camera)
+                stream.getTracks().forEach(track => track.stop());
+                videoFeed.style.display = 'none';
+                videoFeed.srcObject = null;
+                stream = null;
+                cameraToggleBtn.textContent = 'Open Camera';
+                cameraCaptureBtn.classList.add('hidden');
+                imagePreview.src = 'https://placehold.co/400x400/f0fdf4/3f6212?text=Image+or+Live+Capture';
+                capturedBase64Image = null;
+                analyzeBtn.disabled = true;
+            } else {
+                // Start camera (Open Camera)
+                try {
+                    // Request camera access, prioritizing the back camera (environment)
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                    videoFeed.srcObject = stream;
+                    videoFeed.style.display = 'block';
+                    
+                    // FIX: Explicitly call play() to ensure the video stream starts.
+                    await videoFeed.play(); 
+                    
+                    cameraToggleBtn.textContent = 'Close Camera';
+                    cameraCaptureBtn.classList.remove('hidden');
+                    analyzeBtn.disabled = true; // Cannot analyze until a photo is captured
+                } catch (err) {
+                    console.error("Could not access camera: ", err);
+                    errorMessage.textContent = 'Error: Could not access camera. Please check permissions.';
+                    errorMessage.classList.remove('hidden');
+                }
+            }
+        }
+
+        /**
+         * Captures a frame from the video feed and resizes it.
+         */
+        async function captureImage() {
+            if (!stream) {
+                errorMessage.textContent = 'Error: Camera not open.';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            analyzeBtn.disabled = true;
+            loadingMessage.textContent = 'Capturing and optimizing image...';
+            loadingMessage.classList.remove('hidden');
+
+            try {
+                const canvas = document.getElementById('camera-canvas');
+                const context = canvas.getContext('2d');
+                
+                // Set canvas dimensions to match video feed
+                canvas.width = videoFeed.videoWidth;
+                canvas.height = videoFeed.videoHeight;
+                
+                context.drawImage(videoFeed, 0, 0, canvas.width, canvas.height);
+                
+                // Get the image data as a Base64 string (temp, high-res data)
+                const highResDataUrl = canvas.toDataURL('image/jpeg', 1.0); // Full quality capture
+
+                // Resize and compress the captured image before storing it
+                const resizedDataUrl = await resizeImage(highResDataUrl);
+                
+                // Update the preview and store the Base64 data
+                imagePreview.src = resizedDataUrl;
+                capturedBase64Image = resizedDataUrl;
+
+                // Stop the camera after capture (effectively closing it)
+                toggleCamera(); 
+
+                // Enable analysis
+                analyzeBtn.disabled = false;
+                errorMessage.classList.add('hidden');
+            } catch (e) {
+                console.error("Capture or resize failed:", e);
+                errorMessage.textContent = 'Image capture failed. Please try again.';
+                errorMessage.classList.remove('hidden');
+            } finally {
+                loadingMessage.classList.add('hidden');
+                loadingMessage.textContent = 'Processing image, please wait... (This may take a few moments)'; // Reset message
+            }
+        }
+
+        // --- File Input Handling ---
+
+        /**
+         * Handles image file selection and resizes the image.
+         * @param {Event} event 
+         */
+        async function handleImageSelect(event) {
+            if (stream) {
+                toggleCamera(); // Ensure camera is closed if open
+            }
+            
+            const file = event.target.files[0];
+            if (file) {
+                errorMessage.classList.add('hidden');
+                loadingMessage.textContent = 'Optimizing image for faster analysis...';
+                loadingMessage.classList.remove('hidden');
+                analyzeBtn.disabled = true;
+
+                try {
+                    // 1. Read the file as Base64 
+                    const originalDataUrl = await fileToBase64(file);
+                    
+                    // 2. Resize and compress the image
+                    const resizedDataUrl = await resizeImage(originalDataUrl);
+
+                    // 3. Update preview and store the final Base64 data
+                    imagePreview.src = resizedDataUrl;
+                    capturedBase64Image = resizedDataUrl;
+
+                    analyzeBtn.disabled = false;
+                } catch (e) {
+                    console.error("Error processing image:", e);
+                    errorMessage.textContent = 'Error processing image file. Please ensure it is a valid JPEG/PNG.';
+                    errorMessage.classList.remove('hidden');
+                    analyzeBtn.disabled = true;
+                } finally {
+                    loadingMessage.classList.add('hidden');
+                    loadingMessage.textContent = 'Processing image, please wait... (This may take a few moments)'; // Reset message
+                }
+            } else {
+                analyzeBtn.disabled = true;
+            }
+        }
+
+
+        // --- Gemini API Logic ---
+
+        /**
+         * Cleans up the Base64 data URL to get just the data string.
+         * @param {string} dataUrl 
+         * @returns {{base64: string, mimeType: string}}
+         */
+        function parseBase64DataUrl(dataUrl) {
+            const parts = dataUrl.split(';base64,');
+            const mimeType = parts[0].replace('data:', '');
+            const base64 = parts[1];
+            return { base64, mimeType };
+        }
+
+        // Helper to get CSRF token for Django POST requests
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        /**
+         * Calls the Gemini API for image analysis.
+         */
+        async function analyzeImage() {
+            if (!capturedBase64Image) {
+                errorMessage.textContent = 'Please upload or capture an image first.';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            // Await Firebase readiness (important for the API key to be available)
+            await window.firebaseInitPromise;
+            
+            analyzeBtn.disabled = true;
+            loadingMessage.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            
+            // Clear previous results
+            document.getElementById('results-container').innerHTML = ''; // Clear existing content and initial placeholder
+
+            try {
+                const apiCall = async () => {
+                    const response = await fetch('/api/detect-pest/', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({ image: capturedBase64Image })
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.json();
+                        throw new Error(`API call failed: ${response.statusText}. Details: ${JSON.stringify(errorBody)}`);
+                    }
+
+                    return response.json();
+                };
+
+                const result = await withExponentialBackoff(apiCall);
+
+                const jsonString = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonString) {
+                    throw new Error("API response was empty or incorrectly structured.");
+                }
+
+                const analysis = JSON.parse(jsonString);
+                displayResults(analysis);
+
+            } catch (e) {
+                console.error("Analysis failed:", e);
+                // Updated error message for general failure
+                errorMessage.textContent = 'Analysis failed. Check the console for details, or try a different image.';
+                errorMessage.classList.remove('hidden');
+            } finally {
+                analyzeBtn.disabled = false;
+                loadingMessage.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Renders the analysis results on the page.
+         * @param {object} analysis - The parsed JSON object from the Gemini API.
+         */
+        function displayResults(analysis) {
+            const container = document.getElementById('results-container');
+            container.innerHTML = ''; // Clear existing content
+
+            if (analysis.isPlant) {
+                // --- Plant Detected ---
+                
+                // Card 1: Identification
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-lg shadow-lg result-box border-l-4 border-green-500">
+                        <h3 class="text-xl font-bold text-green-700 mb-2">✅ Plant Identified</h3>
+                        <p class="text-gray-700"><strong>Plant Type:</strong> <span class="font-medium">${analysis.identification}</span></p>
+                    </div>
+                `;
+
+                // Card 2: Diagnosis
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-lg shadow-lg result-box border-l-4 border-red-500">
+                        <h3 class="text-xl font-bold text-red-700 mb-2">🚨 Diagnosis & Cause</h3>
+                        <div class="text-gray-700 whitespace-pre-wrap">${analysis.diagnosis || 'No obvious pests or diseases detected.'}</div>
+                    </div>
+                `;
+
+                // Card 3: Remedy
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-lg shadow-lg result-box border-l-4 border-blue-500">
+                        <h3 class="text-xl font-bold text-blue-700 mb-2">🧪 Suggested Natural Remedy</h3>
+                        <div class="text-gray-700 whitespace-pre-wrap">${analysis.remedy || 'Continue monitoring and provide optimal growing conditions.'}</div>
+                    </div>
+                `;
+
+            } else {
+                // --- Non-Plant Detected ---
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-lg shadow-lg result-box border-l-4 border-yellow-500">
+                        <h3 class="text-xl font-bold text-yellow-700 mb-2">❓ Non-Plant Object Detected</h3>
+                        <p class="text-gray-700">
+                            <strong>Subject:</strong> <span class="font-medium">${analysis.identification}</span>
+                        </p>
+                        <p class="text-gray-700 mt-2">
+                            <strong>Description:</strong> <span class="font-medium">${analysis.diagnosis}</span>
+                        </p>
+                        <p class="text-sm text-gray-500 mt-3 italic">
+                            This tool is specialized for plant health. Please upload a clear image of a plant leaf or crop for disease detection.
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Togari-Pro | Smart Farming</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* Custom style to make Google Translate look better in a dropdown */
+    #google_translate_element .skiptranslate {
+      display: inline-block;
+      vertical-align: top;
+    }
+    #google_translate_element .goog-te-gadget {
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 5px 0;
+      white-space: nowrap;
+    }
+    #google_translate_element .goog-te-combo {
+      border: 1px solid #ccc;
+      padding: 5px;
+      border-radius: 4px;
+      width: 100%; /* Important for dropdown */
+    }
+    /* Hide the default banner/logo if present */
+    .goog-logo-link {
+        display: none !important;
+    }
+    .goog-te-gadget .goog-te-combo-button {
+      background-color: #fff; /* To match the dropdown background */
+    }
+
+    /* Style for the Custom Globe Icon to match the provided green circle screenshot */
+    .custom-globe-icon {
+        background-color: #16a34a; /* Tailwind bg-green-700 equivalent */
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .custom-globe-icon i {
+        color: white;
+        font-size: 18px; 
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-800 font-sans">
+
+  <header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto flex justify-between items-center py-4 px-6">
+      <div class="flex items-center space-x-2">
+        <img src="https://i.pinimg.com/736x/77/ac/fb/77acfbb1052aabd472f53b239f299ca3.jpg" alt="Logo" class="w-9 h-9">
+        <h1 class="text-2xl font-bold text-green-700">Togari-Pro</h1>
+      </div>
+
+      <nav class="hidden md:flex space-x-8 text-gray-700 font-semibold">
+        <a href="index.html" class="hover:text-green-600 text-green-700 font-bold">Home</a>
+        <a href="marketplace.html" class="hover:text-green-600">Market Place</a>
+        <a href="cultivation.html" class="hover:text-green-600">Cultivation Guide</a>
+        <a href="waste.html" class="hover:text-green-600">Waste Recycling</a>
+        <a href="marketprices.html" class="hover:text-green-600">Market Prices</a>
+      </nav>
+
+      <div class="flex items-center space-x-4">
+        
+        <div class="relative inline-block text-left">
+          <button id="loginButton" class="flex items-center space-x-2 text-green-700 text-xl hover:text-green-900 focus:outline-none">
+            <i class="fas fa-sign-in-alt"></i>
+            <span>Login</span>
+            <i class="fas fa-caret-down text-sm"></i>
+          </button>
+          <div id="loginDropdown" class="hidden absolute right-0 mt-2 w-44 bg-white border border-gray-200 rounded-lg shadow-lg">
+            <a href="login.html" class="block px-4 py-2 text-gray-700 hover:bg-green-100 hover:text-green-800">Login for Buyer/Seller</a>
+          </div>
+        </div>
+
+        <div class="relative inline-block text-left ml-4">
+          <button id="registerButton" class="flex items-center space-x-2 text-green-700 text-xl hover:text-green-900 focus:outline-none">
+            <i class="fas fa-user-plus"></i>
+            <span>Register</span>
+            <i class="fas fa-caret-down text-sm"></i>
+          </button>
+          <div id="registerDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg">
+            <a href="register.html" class="block px-4 py-2 text-gray-700 hover:bg-green-100 hover:text-green-800">Register for Buyer/Seller</a>          </div>
+        </div>
+
+        <button id="accountBtn" class="text-gray-700 hover:text-green-700" title="Account Info">
+          <i class="fa-solid fa-user-circle fa-lg"></i>
+        </button>
+        <button id="logoutBtn" class="hidden text-gray-700 hover:text-red-600 ml-2" title="Logout">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+
+        <div class="relative inline-block text-left ml-4">
+          <button id="languageButton" class="focus:outline-none" title="Change Language">
+            <div class="custom-globe-icon">
+                <i class="fas fa-globe"></i>
+            </div>
+          </button>
+          <div id="languageDropdown" class="hidden absolute right-0 mt-2 p-2 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+            <div id="google_translate_element"></div>
+          </div>
+        </div>
+
+        <button id="mobileMenuBtn" class="md:hidden text-gray-700">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,hi,kn,mr',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+  <section class="relative">
+    <img src="https://static.wixstatic.com/media/531f61_f14cb1d087ad40e09c77413313e21896~mv2_d_4608_2592_s_4_2.jpg" 
+         alt="Toor Dal Field" 
+         class="w-full h-[500px] object-cover brightness-75">
+    <div class="absolute inset-0 flex flex-col justify-center items-center text-center text-white px-4">
+      <h2 class="text-4xl md:text-5xl font-bold mb-4">Maximize Your Toor Dal Profits</h2>
+      <p class="text-lg md:text-xl mb-6 max-w-2xl">
+        Connect directly with buyers, learn advanced cultivation techniques, and turn your waste into profit.
+      </p>
+      <div class="flex space-x-4">
+        <a href="sellcrop.html" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-full shadow transition">
+          Start Selling Now
+        </a>
+        <a href="cultivation.html" class="border border-white text-white font-semibold px-6 py-3 rounded-full hover:bg-white hover:text-green-700 transition">
+          Learn Cultivation
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white text-center">
+    <h3 class="text-3xl font-bold text-gray-800 mb-4">Why Choose Togari-Pro?</h3>
+    <p class="text-gray-600 mb-12">Everything you need to succeed in toor dal farming and marketing</p>
+    <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto px-6">
+      <div class="bg-green-50 rounded-lg p-8 shadow hover:shadow-lg transition">
+        <i class="fas fa-rupee-sign text-green-600 text-3xl mb-4"></i>
+        <h4 class="text-xl font-semibold mb-2">Better Prices</h4>
+        <p>Connect directly with buyers and get up to 30% higher returns without middlemen.</p>
+      </div>
+      <div class="bg-green-50 rounded-lg p-8 shadow hover:shadow-lg transition">
+        <i class="fas fa-book-open text-green-600 text-3xl mb-4"></i>
+        <h4 class="text-xl font-semibold mb-2">Expert Knowledge</h4>
+        <p>Learn from agricultural experts about best cultivation and pest control practices.</p>
+      </div>
+      <div class="bg-green-50 rounded-lg p-8 shadow hover:shadow-lg transition">
+        <i class="fas fa-recycle text-green-600 text-3xl mb-4"></i>
+        <h4 class="text-xl font-semibold mb-2">Waste to Wealth</h4>
+        <p>Turn your crop residues into additional income with sustainable recycling methods.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-gray-50">
+    <div class="container mx-auto grid md:grid-cols-2 gap-12 items-center px-6 max-w-6xl">
+      <div>
+        <h3 class="text-3xl font-bold mb-4 text-gray-800">Real-Time Market Insights <span id="marketTrendBadge" class="text-sm bg-green-100 text-green-800 px-2 py-1 rounded-full hidden">Live</span></h3>
+        <p class="text-gray-600 mb-6">
+          Stay ahead with live market prices, demand forecasts, and quality requirements from major buyers across India.
+        </p>
+        <ul class="space-y-3 text-gray-700 mb-6">
+          <li><i class="fas fa-check text-green-600 mr-2"></i>Avg Price: <span id="avgPriceDisplay" class="font-bold">Loading...</span></li>
+          <li><i class="fas fa-check text-green-600 mr-2"></i>Highest Market: <span id="topMarketDisplay">Loading...</span></li>
+          <li><i class="fas fa-check text-green-600 mr-2"></i>Seasonal demand forecasting</li>
+        </ul>
+        <a href="marketprices.html" class="bg-green-600 text-white px-5 py-2 rounded-full font-semibold hover:bg-green-700 transition">
+          View Market Prices
+        </a>
+      </div>
+      <div>
+        <img src="https://b2bblogassets.airtel.in/wp-content/uploads/2022/03/iot-applications-in-agriculture-2048x1407.jpg"
+             alt="Market Insights"
+             class="rounded-lg shadow-lg">
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-6 max-w-6xl">
+      <h3 class="text-3xl font-bold text-center text-gray-800 mb-4">IoT Sensor Readings</h3>
+      <p class="text-center text-gray-600 mb-8">Real-time environmental data from your farm sensors</p>
+      <div class="grid md:grid-cols-3 gap-6 text-center">
+        <div class="bg-green-50 rounded-xl p-4 shadow-sm">
+          <i class="fa-solid fa-temperature-high text-red-500 text-3xl mb-2"></i>
+          <h4 class="font-semibold text-gray-700">Temperature</h4>
+          <p class="text-gray-600 text-lg" id="tempReading">Loading...</p>
+        </div>
+        <div class="bg-blue-50 rounded-xl p-4 shadow-sm">
+          <i class="fa-solid fa-droplet text-blue-500 text-3xl mb-2"></i>
+          <h4 class="font-semibold text-gray-700">Humidity</h4>
+          <p class="text-gray-600 text-lg" id="humidityReading">Loading...</p>
+        </div>
+        <div class="bg-yellow-50 rounded-xl p-4 shadow-sm">
+          <i class="fa-solid fa-seedling text-green-600 text-3xl mb-2"></i>
+          <h4 class="font-semibold text-gray-700">Soil Moisture</h4>
+          <p class="text-gray-600 text-lg" id="soilMoistureReading">Loading...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white text-center">
+    <h3 class="text-3xl font-bold text-gray-800 mb-2">Success Stories</h3>
+    <p class="text-gray-600 mb-12">Real farmers, real results</p>
+    <div class="grid md:grid-cols-4 gap-8 max-w-6xl mx-auto px-6">
+      <div class="bg-gray-50 p-6 rounded-lg shadow hover:shadow-md transition">
+        <img src="https://indiacsr.in/wp-content/uploads/2023/04/Eating-Healthily.jpg" alt="Rajesh Kumar" class="w-16 h-16 rounded-full mx-auto mb-3">
+        <h4 class="font-semibold text-lg">Rajesh Kumar</h4>
+        <p class="text-sm text-gray-500 mb-3">Maharashtra</p>
+        <p class="text-gray-700 italic mb-2">"Increased my income by 10% using Togari-Pro. The direct buyer connections and quality tips made all the difference."</p>
+        <span class="text-green-600 font-semibold">₹25k additional income</span>
+      </div>
+      <div class="bg-gray-50 p-6 rounded-lg shadow hover:shadow-md transition">
+        <img src="https://static.vecteezy.com/system/resources/previews/038/451/514/large_2x/ai-generated-indian-female-farmer-working-in-her-field-bokeh-style-background-with-generative-ai-photo.jpeg" alt="Priya Sharma" class="w-16 h-16 rounded-full mx-auto mb-3">
+        <h4 class="font-semibold text-lg">Priya Gowda</h4>
+        <p class="text-sm text-gray-500 mb-3">Karnataka</p>
+        <p class="text-gray-700 italic mb-2">"The waste recycling program helped me earn extra ₹10,000 from what I used to throw away."</p>
+        <span class="text-green-600 font-semibold">Zero waste farming</span>
+      </div>
+      <div class="bg-gray-50 p-6 rounded-lg shadow hover:shadow-md transition">
+        <img src="https://thumbs.dreamstime.com/z/indian-farmer-using-mobile-phone-agriculture-field-indian-farmer-using-mobile-phone-agriculture-field-208110309.jpg?ct=jpeg" alt="Suresh Patel" class="w-16 h-16 rounded-full mx-auto mb-3">
+        <h4 class="font-semibold text-lg">Suresh Patel</h4>
+        <p class="text-sm text-gray-500 mb-3">Madhya Pradesh</p>
+        <p class="text-gray-700 italic mb-2">"The cultivation guide helped me improve my yield by 5% and reduce pest problems significantly."</p>
+        <span class="text-green-600 font-semibold">15% yield increase</span>
+      </div>
+      <div class="bg-gray-50 p-6 rounded-lg shadow hover:shadow-md transition">
+        <img src="https://thumbs.dreamstime.com/z/vertical-shot-happy-smiling-young-farmer-busy-using-mobile-phone-greenhouse-concept-technology-modern-farming-agri-266953258.jpg?ct=jpeg" alt="Amit Singh" class="w-16 h-16 rounded-full mx-auto mb-3">
+        <h4 class="font-semibold text-lg">Amit Rathod</h4>
+        <p class="text-sm text-gray-500 mb-3">Karnataka</p>
+        <p class="text-gray-700 italic mb-2">"Market price alerts helped me sell at the perfect time. Made ₹1 lakh profit in just one season!"</p>
+        <span class="text-green-600 font-semibold">Perfect timing sales</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-green-600 text-white py-16 text-center">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-3xl font-bold mb-4">Ready to Sell Your Toor Dal?</h2>
+      <p class="text-lg mb-12">Join thousands of farmers who are getting better prices by selling directly to buyers.<br>
+      No middlemen, no commission cuts — just fair prices for your quality produce.</p>
+      <div class="grid md:grid-cols-3 gap-8 mb-10">
+        <div class="bg-green-700 rounded-lg p-8 shadow text-white">
+          <div class="flex justify-center mb-3">
+            <i class="fas fa-user-plus text-3xl"></i>
+          </div>
+          <h4 class="text-xl font-semibold mb-2">1. Create Account</h4>
+          <p>Register with your farm details and get verified within 24 hours.</p>
+        </div>
+        <div class="bg-green-700 rounded-lg p-8 shadow text-white">
+          <div class="flex justify-center mb-3">
+            <i class="fas fa-seedling text-3xl"></i>
+          </div>
+          <h4 class="text-xl font-semibold mb-2">2. List Your Crop</h4>
+          <p>Upload photos, set prices, and describe your toor dal quality.</p>
+        </div>
+        <div class="bg-green-700 rounded-lg p-8 shadow text-white">
+          <div class="flex justify-center mb-3">
+            <i class="fas fa-rupee-sign text-3xl"></i>
+          </div>
+          <h4 class="text-xl font-semibold mb-2">3. Get Paid</h4>
+          <p>Connect with buyers and receive payments directly to your account.</p>
+        </div>
+      </div>
+      <div class="flex flex-col md:flex-row justify-center gap-4">
+        <a href="register.html" class="bg-white text-green-700 px-6 py-3 rounded-full font-semibold hover:bg-gray-100 transition">Start Selling Today</a>
+        <a href="login.html" class="border border-white text-white px-6 py-3 rounded-full font-semibold hover:bg-white hover:text-green-700 transition">Already a Member? Login</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-gray-900 text-gray-300 py-12">
+    <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-4 gap-8">
+      <div>
+        <h3 class="text-xl font-semibold text-white mb-3">Togari-Pro</h3>
+        <p class="text-sm leading-relaxed">
+          Empowering farmers with better prices, knowledge, and sustainable practices.
+        </p>
+      </div>
+      <div>
+        <h3 class="text-xl font-semibold text-white mb-3">Quick Links</h3>
+        <ul class="space-y-2 text-sm">
+          <li><a href="index.html" class="hover:text-green-400 transition">Home</a></li>
+          <li><a href="marketplace.html" class="hover:text-green-400 transition">Market Place</a></li>
+          <li><a href="cultivation.html" class="hover:text-green-400 transition">Cultivation Guide</a></li>
+          <li><a href="waste.html" class="hover:text-green-400 transition">Waste Recycling</a></li>
+          <li><a href="marketprices.html" class="hover:text-green-400 transition">Market Prices</a></li>
+        </ul>
+      </div>
+      <div class="md:flex md:space-x-8">
+        <div>
+          <h3 class="text-xl font-semibold text-white mb-3">Support</h3>
+          <ul class="space-y-2 text-sm">
+            <li><a href="helpcenter.html" class="hover:text-green-400 transition">Help Center</a></li>
+            <li><a href="farmercommunity.html" class="hover:text-green-400 transition">Farmer Community</a></li>
+            <li><a href="technicalsupport.html" class="hover:text-green-400 transition">Technical Support</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xl font-semibold text-white mb-3">Contact</h3>
+          <p class="text-sm mb-1">
+            <a href="https://www.google.com/maps/search/?api=1&query=Gulbarga,Karnataka"
+              target="_blank" rel="noopener noreferrer"
+              class="hover:text-green-400 transition">
+              <i class="fas fa-map-marker-alt mr-2"></i>Gulbarga, Karnataka
+            </a>
+          </p>
+          <p class="text-sm">
+            <a href="mailto:togari_pro@gmail.com"
+              class="hover:text-green-400 transition"><i class="fas fa-envelope mr-2"></i>togari_pro@gmail.com
+            </a>
+          </p>
+          <p class="text-sm mt-1">
+            <a href="tel:+917975449485"
+              class="hover:text-green-400 transition">
+              <i class="fas fa-phone mr-2"></i>+91  7975449485
+            </a>
+          </p>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-xl font-semibold text-white mb-3">Connect</h3>
+        <div class="flex space-x-4 text-lg">
+          <a href="https://facebook.com/togariProOfficial" target="_blank" rel="noopener noreferrer"
+            class="hover:text-green-400">
+            <i class="fab fa-facebook"></i>
+          </a>
+          <a href="https://twitter.com/TogariPro" target="_blank" rel="noopener noreferrer"
+            class="hover:text-green-400">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <a href="https://instagram.com/togari_pro" target="_blank" rel="noopener noreferrer"
+            class="hover:text-green-400">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="https://chat.whatsapp.com/LvLlyszPwyr9RIrKxAUUMk" target="_blank" rel="noopener noreferrer"
+            class="hover:text-green-400">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="text-center text-sm text-gray-400 mt-10 pt-4">
+        © <span id="year"></span> <span class="font-semibold text-gray-300">Togari-Pro</span> — All Rights Reserved.
+    </div>
+    <script>
+      document.getElementById("year").innerText = new Date().getFullYear();
+    </script>
+  </footer>
+
+   <div id="accountModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 relative">
+      <button id="closeAccountModal" class="absolute top-2 right-3 text-gray-500 hover:text-gray-800 text-2xl">×</button>
+      <h3 class="text-xl font-semibold text-green-700 mb-2">Account Info</h3>
+      <div id="accountContent" class="text-gray-700 text-sm space-y-2"></div>
+    </div>
+  </div>
+
+
+  <div id="chatMinimal" class="fixed bottom-6 right-6 z-50 w-80">
+    <div id="chatHeader" class="bg-green-700 text-white px-4 py-2 rounded-t-lg cursor-pointer flex items-center justify-between">
+      <div class="flex items-center gap-3"><i class="fas fa-robot text-lg"></i><span class="font-semibold">Togari Assistant</span></div>
+      <button id="closeChatBtn" class="text-white hover:opacity-90"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div id="chatBody" class="bg-white border rounded-b-lg shadow-lg hidden" style="height:360px;">
+      <iframe src="https://cdn.botpress.cloud/webchat/v3.3/shareable.html?configUrl=https://files.bpcontent.cloud/2025/11/15/06/20251115061628-ZJXWYSBI.json" width="100%" height="100%" frameborder="0"></iframe>
+    </div>
+  </div>
+
+  <!-- Backend Integration Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Fetch Real-Time Market Insights from Django API
+      fetch('/api/insights/')
+        .then(response => response.json())
+        .then(data => {
+          if(data) {
+            const avgPriceEl = document.getElementById('avgPriceDisplay');
+            const topMarketEl = document.getElementById('topMarketDisplay');
+            const badge = document.getElementById('marketTrendBadge');
+            
+            if(avgPriceEl) avgPriceEl.innerText = `₹${data.average_modal_price}/quintal`;
+            if(topMarketEl) topMarketEl.innerText = `${data.highest_market} (₹${data.highest_price})`;
+            if(badge) {
+                badge.innerText = `Trend: ${data.trend}`;
+                badge.classList.remove('hidden');
+            }
+          }
+        })
+        .catch(err => console.error('Error fetching market insights:', err));
+    });
+  </script>
+
+  <script>
+    // Dropdown toggle scripts
+    const loginButton = document.getElementById('loginButton');
+    const loginDropdown = document.getElementById('loginDropdown');
+    loginButton.addEventListener('click', () => loginDropdown.classList.toggle('hidden'));
+    window.addEventListener('click', e => { if(!loginButton.contains(e.target)) loginDropdown.classList.add('hidden'); });
+
+    const registerButton = document.getElementById('registerButton');
+    const registerDropdown = document.getElementById('registerDropdown');
+    registerButton.addEventListener('click', () => registerDropdown.classList.toggle('hidden'));
+    window.addEventListener('click', e => { if(!registerButton.contains(e.target)) registerDropdown.classList.add('hidden'); });
+
+    // Language dropdown toggle scripts (Globe Icon)
+    const languageButton = document.getElementById('languageButton');
+    const languageDropdown = document.getElementById('languageDropdown');
+    languageButton.addEventListener('click', (e) => {
+      e.stopPropagation(); // Prevent document click from immediately closing
+      languageDropdown.classList.toggle('hidden');
+    });
+    window.addEventListener('click', e => { 
+        if(!languageButton.contains(e.target) && !languageDropdown.contains(e.target)) {
+            languageDropdown.classList.add('hidden');
+        } 
+    });
+
+
+    // Account modal logic (Profile button now always opens modal to show login status)
+    const accountBtn = document.getElementById("accountBtn");
+    const accountModal = document.getElementById("accountModal");
+    const closeAccountModal = document.getElementById("closeAccountModal");
+
+let registeredUser = null;
+let userLoggedIn = false;
+
+const logoutBtn = document.getElementById('logoutBtn');
+const accountContent = document.getElementById('accountContent');
+
+// Load user from localStorage
+const savedUser = localStorage.getItem("togariUser");
+if (savedUser) {
+  try {
+    registeredUser = JSON.parse(savedUser);
+    userLoggedIn = true;
+  } catch (err) {
+    console.error("Failed parsing togariUser:", err);
+    localStorage.removeItem("togariUser");
+  }
+}
+
+function updateLoginState() {
+  const accountIcon = document.querySelector('#accountBtn i');
+  const loginButton = document.getElementById('loginButton');
+  const registerButton = document.getElementById('registerButton');
+  const accountBtn = document.getElementById('accountBtn'); 
+
+  // Ensure account button is enabled for clickability
+  accountBtn.classList.remove('opacity-50'); 
+  accountBtn.style.pointerEvents = 'auto';
+
+  if (userLoggedIn && registeredUser) {
+    logoutBtn.classList.remove("hidden");
+    
+    // Update profile icon based on role
+    if (registeredUser.role === 'seller') {
+      accountIcon.className = 'fas fa-tractor fa-lg';
+    } else if (registeredUser.role === 'buyer') {
+      accountIcon.className = 'fa-solid fa-user-circle fa-lg';
+    }
+    
+    // Hide login/register buttons
+    loginButton.style.display = 'none';
+    registerButton.style.display = 'none';
+
+    // Set logged-in content
+    accountContent.innerHTML = `
+      <p><strong>Name:</strong> ${registeredUser.name || "-"}</p>
+      <p><strong>Farm Name:</strong> ${registeredUser.farmName || "-"}</p>
+      <p><strong>Phone:</strong> ${registeredUser.phone || "-"}</p>
+      <p><strong>Email:</strong> ${registeredUser.email || "-"}</p>
+      <p><strong>Location:</strong> ${registeredUser.location || "-"}</p>
+      <p><strong>Role:</strong> ${registeredUser.role || "-"}</p>
+      <a href="profile.html" class="block mt-4 text-center bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Edit Profile / Password</a>
+    `;
+  } else {
+    logoutBtn.classList.add("hidden");
+    accountIcon.className = 'fa-solid fa-user-circle fa-lg';
+
+    // Show login/register buttons
+    loginButton.style.display = 'inline-flex';
+    registerButton.style.display = 'inline-flex';
+
+    // Set logged-out content
+    accountContent.innerHTML = `<p>No user is logged in.</p>`;
+  }
+}
+
+// Attach event listener for account button: now always opens the modal
+accountBtn.addEventListener("click", () => {
+    accountModal.classList.remove("hidden");
+    accountModal.classList.add("flex");
+});
+
+
+closeAccountModal.addEventListener("click", () => {
+  accountModal.classList.add("hidden");
+  accountModal.classList.remove("flex");
+});
+
+// Logout handler
+logoutBtn.addEventListener("click", () => {
+  alert("Logged out successfully!");
+  localStorage.removeItem("togariUser");
+  registeredUser = null;
+  userLoggedIn = false;
+  updateLoginState();
+});
+
+// Initial state check
+updateLoginState();
+
+
+    // AI Assistant Chat Bot Toggle (FIXED)
+    const chatHeader = document.getElementById('chatHeader');
+    const chatBody = document.getElementById('chatBody');
+    const closeChatBtn = document.getElementById('closeChatBtn');
+
+    // Toggle chat body visibility by clicking the header (but not the close button)
+    chatHeader.addEventListener('click', (e) => {
+        // Only toggle if the click is not on the 'X' button
+        if (e.target !== closeChatBtn && !closeChatBtn.contains(e.target)) {
+            chatBody.classList.toggle('hidden');
+        }
+    });
+
+    // Explicitly handle the close button to ensure the chat closes
+    closeChatBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Stop click from bubbling up to chatHeader
+        chatBody.classList.add('hidden'); 
+    });
+
+  </script>
+
+  <script src="sp.js"></script>
+  <script>
+    async function checkConnection() {
+      // This tries to fetch something from Supabase to see if the URL/Key work
+      const { data, error } = await supabase.from('any_table_name').select('*').limit(1);
+
+      if (error && error.message.includes("FetchError")) {
+        console.error("❌ Connection Failed: Check your URL and Internet.");
+      } else if (error && error.code === 'PGRST116') {
+        console.log("✅ Connected! (Table doesn't exist yet, but the API key is working)");
+      } else {
+        console.log("✅ System Online!");
+      }
+    }
+
+    checkConnection();
+  </script>
+  <script src="https://cdn.botpress.cloud/webchat/v3/inject.js"></script>
+  <script>
+    window.botpress.init({
+      "botId": "ZJXWYSBI",
+      "configuration": {
+        "botName": "Togari Assistant",
+        "botAvatar": "https://i.pinimg.com/736x/77/ac/fb/77acfbb1052aabd472f53b239f299ca3.jpg",
+        "color": "#16a34a"
+      }
+    });
+  </script>
+
+  <script>
+  setInterval(() => {
+    fetch("http://127.0.0.1:5000/api/iot")
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("tempReading").textContent = data.temp + "°C";
+        document.getElementById("humidityReading").textContent = data.humidity + "%";
+        document.getElementById("soilMoistureReading").textContent = data.soil + "%";
+      })
+      .catch(err => console.error("IoT fetch error:", err));
+  }, 3000);
+  </script>
+</body>
+</html>

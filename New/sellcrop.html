@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sell Your Crop | Togari-Pro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+<header class="flex justify-between items-center p-4 bg-white shadow-md">
+  <div class="flex items-center space-x-3">
+    <img src="https://i.pinimg.com/736x/77/ac/fb/77acfbb1052aabd472f53b239f299ca3.jpg" alt="Togari-Pro Logo" class="w-12 h-12">
+    <h1 class="text-2xl font-bold text-green-600">Togari-Pro | Sell Crop</h1>
+  </div>
+  <a href="seller-dashboard.html" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">My Dashboard</a>
+</header>
+
+<main class="flex flex-1 flex-col items-center mt-8 mb-8 w-full">
+
+  <div class="w-full max-w-2xl p-6 bg-white shadow-xl rounded-2xl">
+    <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">List Your Crop for Sale</h2>
+
+    <form id="sellForm" class="space-y-4">
+
+      <div>
+        <label for="title" class="block text-sm font-medium text-gray-700">Listing Title</label>
+        <input type="text" id="title" name="title" required placeholder="e.g., Premium 2025 Harvest Toor Dal"
+               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-green-500 focus:border-green-500">
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="category" class="block text-sm font-medium text-gray-700">Crop Type/Grade</label>
+          <select id="category" name="category" required
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-green-500 focus:border-green-500">
+            <option value="">Select Grade</option>
+            <option>Premium Toor Dal</option>
+            <option>Organic Toor Dal</option>
+            <option>Fresh Harvest Toor Dal</option>
+          </select>
+        </div>
+        <div>
+          <label for="price" class="block text-sm font-medium text-gray-700">Price (₹/kg)</label>
+          <input type="number" id="price" name="price" required min="1" step="0.01" placeholder="e.g., 85.50"
+                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-green-500 focus:border-green-500">
+          <p class="text-xs text-gray-500 mt-1">Note: Price is per kilogram.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="quantity" class="block text-sm font-medium text-gray-700">Quantity (Quintals)</label>
+          <input type="number" id="quantity" name="quantity" required min="1" placeholder="e.g., 50"
+                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-green-500 focus:border-green-500">
+          <p class="text-xs text-gray-500 mt-1">1 Quintal = 100 kg</p>
+        </div>
+        
+        <div>
+          <label for="harvestSeason" class="block text-sm font-medium text-gray-700">Harvest Season</label>
+          <select id="harvestSeason" name="harvestSeason" required
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-green-500 focus:border-green-500">
+            <option value="">Select Season</option>
+            <option>Kharif (Monsoon)</option>
+            <option>Rabi (Winter)</option>
+            <option>Summer</option>
+            <option>Perennial</option>
+          </select>
+        </div>
+        </div>
+
+      <div>
+        <label for="location" class="block text-sm font-medium text-gray-700">Location (City, State)</label>
+        <input type="text" id="location" name="location" required placeholder="e.g., Gulbarga, Karnataka"
+               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-green-500 focus:border-green-500">
+      </div>
+      
+      <!-- Hidden Geospatial Fields -->
+      <input type="hidden" id="latitude" name="latitude">
+      <input type="hidden" id="longitude" name="longitude">
+
+      <button type="button" onclick="getLocation()" class="text-sm text-green-600 hover:text-green-800 flex items-center">
+        <i class="fas fa-map-marker-alt mr-1"></i> Use my current location
+      </button>
+      <p id="locStatus" class="text-xs text-gray-500"></p>
+
+      <div>
+        <label for="imageFile" class="block text-sm font-medium text-gray-700">Crop Image (Upload File)</label>
+        <input type="file" id="imageFile" name="imageFile" accept="image/*"
+               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-green-500 focus:border-green-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100">
+        <p class="text-xs text-gray-500 mt-1">Note: The image will be uploaded to the server.</p>
+      </div>
+      <button type="submit" class="w-full bg-green-600 text-white font-semibold py-3 rounded-lg hover:bg-green-700 transition">
+        <i class="fas fa-upload mr-2"></i> Submit Listing
+      </button>
+
+    </form>
+  </div>
+
+</main>
+
+<script src="sp.js"></script>
+<script>
+/* ----------------- Login and Role Check Utility ----------------- */
+async function checkLoginAndRole(requiredRole, redirectPage = 'login.html') {
+    const { data: { user } } = await window.supabase.auth.getUser();
+    if (!user) {
+        alert('You must be logged in as a seller to list your crop.');
+        window.location.href = redirectPage;
+        return false;
+    }
+    // Fetch role from profiles table
+    const { data: profile, error } = await window.supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', user.id)
+        .single();
+    if (error || !profile) {
+        alert('Profile not found.');
+        window.location.href = redirectPage;
+        return false;
+    }
+    if (requiredRole && profile.role !== requiredRole) {
+        alert(`Access denied. Only a ${requiredRole.charAt(0).toUpperCase() + requiredRole.slice(1)} can access this.`);
+        window.location.href = 'index.html';
+        return false;
+    }
+    return { ...user, role: profile.role, name: profile.full_name };
+}
+
+let currentUser;
+(async () => {
+    currentUser = await checkLoginAndRole('seller');
+    if (!currentUser) return;
+})();
+
+/* ----------------- Selling Logic ----------------- */
+
+function getLocation() {
+    const status = document.getElementById('locStatus');
+    if (!navigator.geolocation) {
+        status.textContent = "Geolocation is not supported by your browser.";
+        return;
+    }
+    status.textContent = "Locating...";
+    navigator.geolocation.getCurrentPosition((position) => {
+        document.getElementById('latitude').value = position.coords.latitude;
+        document.getElementById('longitude').value = position.coords.longitude;
+        status.textContent = "Location captured! (" + position.coords.latitude.toFixed(4) + ", " + position.coords.longitude.toFixed(4) + ")";
+        status.className = "text-xs text-green-600 font-semibold";
+    }, () => {
+        status.textContent = "Unable to retrieve your location.";
+        status.className = "text-xs text-red-500";
+    });
+}
+
+document.getElementById('sellForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const title = document.getElementById('title').value;
+    const category = document.getElementById('category').value; // Not stored in backend model currently
+    const price = document.getElementById('price').value;
+    const quantity = document.getElementById('quantity').value;
+    const harvestSeason = document.getElementById('harvestSeason').value; // Not stored in backend model currently
+    const location = document.getElementById('location').value;
+    const lat = document.getElementById('latitude').value;
+    const lon = document.getElementById('longitude').value;
+    const imageFile = document.getElementById('imageFile').files[0];
+
+    // Basic validation (Moisture removed)
+    if (!title || !category || !price || !quantity || !harvestSeason || !location) {
+        alert('Please fill in all required fields correctly.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('farmer_name', currentUser.name || "Unknown Farmer");
+    formData.append('crop_type', title); // Mapping title to crop_type
+    formData.append('price', price);
+    formData.append('quantity', quantity + " Quintals");
+    formData.append('location', location);
+    formData.append('contact', currentUser.phone || "");
+    formData.append('email', currentUser.email || "");
+    if (lat && lon) {
+        formData.append('latitude', lat);
+        formData.append('longitude', lon);
+    }
+    
+    if (imageFile) {
+        formData.append('image', imageFile);
+    }
+
+    // CSRF Token helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    fetch('/api/sell-crop/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.json();
+        }
+        return response.json().then(err => { throw err; });
+    })
+    .then(data => {
+        alert('Your crop has been successfully listed on the marketplace!');
+        document.getElementById('sellForm').reset();
+        window.location.href = 'marketplace.html';
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to list crop. Please try again.');
+    });
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Togari-Pro | Help Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50">
+
+    <!-- Navbar -->
+    <nav class="bg-white text-gray-900 shadow">
+        <div class="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center">
+            <img src="https://i.pinimg.com/736x/77/ac/fb/77acfbb1052aabd472f53b239f299ca3.jpg" alt="Logo" class="w-9 h-9">
+            <h1 class="text-2xl font-bold text-green-700"> Togari-Pro</h1>
+            <ul class="flex space-x-6 text-lg font-medium">
+                <li><a href="index.html" class="hover:text-green-700">Home</a></li>
+                <li><a href="helpcenter.html" class="text-green-700 font-semibold">Help Center</a></li>
+        </div>
+    </nav>
+
+    <!-- Header Banner (Image Background) -->
+    <header
+        class="text-white py-20 bg-cover bg-center"
+        style="background-image: url('https://latest.sundayguardianlive.com/wp-content/uploads/2025/02/farms.jpg');">
+        
+        <div class="max-w-4xl mx-auto text-center bg-black bg-opacity-40 p-6 rounded-lg">
+            <h2 class="text-4xl font-bold mb-2">Help Center</h2>
+            <p class="text-lg opacity-90">Find answers, guides, and support for the Togari-Pro platform</p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6">
+
+        <!-- Farm Image -->
+
+            <div class="bg-white shadow-lg p-6 rounded-lg">
+                <label class="block text-gray-700 font-semibold mb-2">Your Question:</label>
+                <textarea 
+                   id="questionBox"
+    placeholder="Type your question here..." 
+    class="w-full border border-gray-300 p-3 rounded-lg h-32 focus:ring-2 focus:ring-green-500 outline-none"></textarea>
+
+<button onclick="submitQuestion()" 
+    class="mt-4 bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700">
+    Submit Question
+</button>
+
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="mb-12">
+            <h3 class="text-3xl font-bold text-gray-800 mb-6">Frequently Asked Questions</h3>
+
+            <div class="space-y-4">
+
+                <details class="bg-white shadow rounded p-4">
+                    <summary class="text-lg font-semibold cursor-pointer">How do I register on the Togari-Pro website?</summary>
+                    <p class="mt-2 text-gray-600">Click “Register Option" in that two options are one for Buyer and one for Seller and Select according to your type </Option> and complete your profile details.</p>
+                </details>
+
+                <details class="bg-white shadow rounded p-4">
+                    <summary class="text-lg font-semibold cursor-pointer">How can I detect Toor Dal diseases?</summary>
+                    <p class="mt-2 text-gray-600">Use the Cultivation Guide Page for Disease & Pest Detection and upload a crop image.</p>
+                </details>
+
+                <details class="bg-white shadow rounded p-4">
+                    <summary class="text-lg font-semibold cursor-pointer">How can I join the Farmer Community?</summary>
+                    <p class="mt-2 text-gray-600">Visit the "Farmer Community" page and click the WhatsApp link.</p>
+                </details>
+
+                <details class="bg-white shadow rounded p-4">
+                    <summary class="text-lg font-semibold cursor-pointer">How do I contact technical support?</summary>
+                    <p class="mt-2 text-gray-600">Check the Technical Support page for phone numbers.</p>
+                </details>
+
+            </div>
+        </section>
+
+        <div id="questionList" class="space-y-4 mt-6"></div>
+
+
+        <!-- Guides Section -->
+        <section class="mb-12">
+            <h3 class="text-3xl font-bold text-gray-800 mb-6">User Guides</h3>
+
+            <div class="grid md:grid-cols-2 gap-6">
+
+                <div class="bg-white shadow-lg rounded-lg p-5 hover:shadow-xl transition">
+                    <h4 class="text-xl font-semibold mb-2">Website Navigation Guide</h4>
+                    <p class="text-gray-600">Learn how to use all sections of Togari-Pro effectively.</p>
+                </div>
+
+                <div class="bg-white shadow-lg rounded-lg p-5 hover:shadow-xl transition">
+                    <h4 class="text-xl font-semibold mb-2">Using Disease Detection</h4>
+                    <p class="text-gray-600">Upload clear images for best AI accuracy.</p>
+                </div>
+
+                <div class="bg-white shadow-lg rounded-lg p-5 hover:shadow-xl transition">
+                    <h4 class="text-xl font-semibold mb-2">Managing Your Profile</h4>
+                    <p class="text-gray-600">Edit personal details and secure your account.</p>
+                </div>
+
+                <div class="bg-white shadow-lg rounded-lg p-5 hover:shadow-xl transition">
+                    <h4 class="text-xl font-semibold mb-2">Marketplace Guide</h4>
+                    <p class="text-gray-600">Buy & sell safely with verified users.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Support Articles -->
+        <section class="mb-12">
+            <h3 class="text-3xl font-bold text-gray-800 mb-6">Support Articles</h3>
+
+            <div class="space-y-4">
+
+                <div class="bg-white shadow rounded p-4 hover:shadow-xl transition">
+                    <h4 class="text-xl font-semibold">Troubleshooting Image Upload</h4>
+                    <p class="text-gray-600 mt-1">Ensure images are clear, below 5MB, and taken in good lighting.</p>
+                </div>
+
+                <div class="bg-white shadow rounded p-4 hover:shadow-xl transition">
+                    <h4 class="text-xl font-semibold">Common Disease Detector Errors</h4>
+                    <p class="text-gray-600 mt-1">Blurry images or low-light photos can give inaccurate results.</p>
+                </div>
+
+                <div class="bg-white shadow rounded p-4 hover:shadow-xl transition">
+                    <h4 class="text-xl font-semibold">Resetting Your Password</h4>
+                    <p class="text-gray-600 mt-1">Click “Forgot Password” on login and follow the instructions sent to your phone.</p>
+                </div>
+
+                <div class="bg-white shadow rounded p-4 hover:shadow-xl transition">
+                    <h4 class="text-xl font-semibold">Improving Website Performance</h4>
+                    <p class="text-gray-600 mt-1">Use updated browsers and close unnecessary tabs for smooth experience.</p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t text-gray-400 py-6 text-center">
+        <p class="opacity-90">© 2025 Togari-Pro. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+    function submitQuestion() {
+        const question = document.getElementById("questionBox").value;
+
+        if (question.trim() === "") {
+            alert("Please type a question.");
+            return;
+        }
+
+        // Add question to the list
+        const list = document.getElementById("questionList");
+        const newItem = document.createElement("div");
+
+        newItem.className =
+            "bg-white shadow rounded p-4 border-l-4 border-green-500";
+        newItem.innerHTML = `<p class='text-gray-700'><strong>You asked:</strong> ${question}</p>`;
+
+        list.prepend(newItem);
+
+        // Clear the textbox
+        document.getElementById("questionBox").value = "";
+    }
+</script>
+
+</body>
+</html>

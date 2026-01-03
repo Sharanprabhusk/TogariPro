@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Togari-Pro | Registration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="sp.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+<div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+
+  <div class="text-center mb-6">
+    <img src="https://i.pinimg.com/736x/77/ac/fb/77acfbb1052aabd472f53b239f299ca3.jpg" class="mx-auto w-20 mb-3">
+    <h1 class="text-2xl font-bold text-green-700">Togari-Pro</h1>
+    <p class="text-gray-500">Create your account</p>
+  </div>
+
+  <form id="registrationForm">
+    <div class="mb-4">
+      <label class="block text-gray-700 mb-2">Full Name</label>
+      <input type="text" id="regFullName" placeholder="Full Name" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-gray-700 mb-2">Email Address</label>
+      <input type="email" id="regEmail" placeholder="Email Address" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-gray-700 mb-2">Password (min 6 chars)</label>
+      <input type="password" id="regPassword" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-gray-700 mb-2">I want to:</label>
+      <select id="regRole" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+        <option value="buyer">Buy Products</option>
+        <option value="seller">Sell Products</option>
+      </select>
+    </div>
+
+    <button type="button" id="registerBtn" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition">
+      Register
+    </button>
+    <div id="regMessage" class="mt-4 text-center" style="display:none;"></div>
+  </form>
+
+</div>
+
+<script>
+  console.log('Registration script loaded');
+  const registerBtn = document.getElementById('registerBtn');
+  console.log('Button element:', registerBtn);
+
+  registerBtn.addEventListener('click', async (e) => {
+    console.log('Button click event fired');
+    e.preventDefault();
+
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    const fullName = document.getElementById('regFullName').value;
+    const role = document.getElementById('regRole').value;
+
+    // 1. Sign up the user in Supabase Auth
+    const { data, error } = await window.supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: fullName,
+          role: role
+        }
+      }
+    });
+
+    if (error) {
+      const msgDiv = document.getElementById('regMessage');
+      msgDiv.textContent = "Error: " + error.message;
+      msgDiv.style.color = "red";
+      msgDiv.style.display = "block";
+    } else {
+      // 2. Insert into our 'profiles' table using the new User ID
+      const user = data.user;
+
+      const { error: profileError } = await window.supabase
+        .from('profiles')
+        .insert([
+          { id: user.id, full_name: fullName, role: role }
+        ]);
+
+      if (profileError) {
+        console.error(profileError);
+        const msgDiv = document.getElementById('regMessage');
+        msgDiv.textContent = "Profile creation failed: " + profileError.message;
+        msgDiv.style.color = "red";
+        msgDiv.style.display = "block";
+      } else {
+        const msgDiv = document.getElementById('regMessage');
+        msgDiv.textContent = "Registration successful! Redirecting to login...";
+        msgDiv.style.color = "green";
+        msgDiv.style.display = "block";
+        // Redirect to login page after 2 seconds
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 2000);
+      }
+    }
+  });
+</script>
+
+</body>
+</html>

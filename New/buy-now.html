@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy Now | Togari-Pro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body class="bg-gray-100">
+
+<div class="max-w-4xl mx-auto bg-white mt-10 p-6 rounded-lg shadow-lg">
+<h1 class="text-2xl font-bold mb-4">Confirm Your Order</h1>
+
+<div id="orderSummary" class="border p-4 rounded-lg bg-gray-50 mb-4">Loading order details...</div>
+
+<h2 class="text-xl font-semibold mb-2">Select Payment Method</h2>
+<div class="flex gap-4 mb-4">
+<button id="payOnline" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">Pay Online</button>
+<button id="cod" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700">Cash on Delivery</button>
+</div>
+
+<button id="confirmPay" class="bg-yellow-500 text-white px-6 py-2 rounded hover:bg-yellow-600 font-semibold w-full">Confirm & Pay</button>
+<a href="cart.html" class="block text-center mt-3 text-sm text-gray-500 hover:text-gray-700">Cancel / Go Back to Cart</a>
+
+</div>
+
+<script src="sp.js"></script>
+<script>
+/* ----------------- Login and Role Check Utility ----------------- */
+async function checkLoginAndRole(requiredRole, redirectPage = 'login.html') {
+    const { data: { user } } = await window.supabase.auth.getUser();
+    if (!user) {
+        alert('You must be logged in to access the checkout page.');
+        window.location.href = redirectPage;
+        return false;
+    }
+    // Fetch role from profiles table
+    const { data: profile, error } = await window.supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', user.id)
+        .single();
+    if (error || !profile) {
+        alert('Profile not found.');
+        window.location.href = redirectPage;
+        return false;
+    }
+    if (requiredRole && profile.role !== requiredRole) {
+        alert(`Access denied. Only a ${requiredRole.charAt(0).toUpperCase() + requiredRole.slice(1)} can access this.`);
+        window.location.href = 'index.html';
+        return false;
+    }
+    return { ...user, role: profile.role, name: profile.full_name };
+}
+
+let currentUser;
+(async () => {
+    currentUser = await checkLoginAndRole('buyer');
+    if (!currentUser) return;
+})();
+/* ---------------------------------------------------------------- */
+
+const orderSummary = document.getElementById('orderSummary');
+const confirmBtn = document.getElementById('confirmPay');
+
+// Check if it's a single item (buy now) or a cart checkout
+const singleItem = JSON.parse(localStorage.getItem('buyNowItem'));
+const cartItems = JSON.parse(localStorage.getItem('buyCart'));
+
+// Consolidate order items
+const order = singleItem ? [singleItem] : (cartItems || []);
+
+if (order.length === 0) {
+    orderSummary.innerHTML = '<p class="text-red-500 font-semibold">No items to checkout. Redirecting to Marketplace...</p>';
+    setTimeout(() => { window.location.href = 'marketplace.html'; }, 3000);
+}
+
+function renderSummary() {
+    let total = 0;
+    const html = order.map((i, idx) => {
+        // FIX: Remove / 100 division (priceValue is now Price/kg)
+        const itemTotal = (i.priceValue || 0) * (i.qtyKg || 100);
+        total += itemTotal;
+        return `
+            <div class="flex justify-between items-center py-2 border-b last:border-b-0">
+                <div class="flex-1">
+                    <h3 class="font-medium text-gray-800">${i.title} (${i.location})</h3>
+                    <p class="text-sm text-gray-600">Price: ₹${i.priceValue} / kg</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <label class="text-sm">Qty (Kg):</label>
+                    <input type="number" data-idx="${idx}" value="${i.qtyKg || 100}" min="100" step="100" onchange="updateQty(event)"
+                           class="w-20 text-center border rounded-lg p-1">
+                </div>
+                <p class="font-bold w-20 text-right">₹${itemTotal.toFixed(2)}</p>
+            </div>
+        `;
+    }).join('');
+
+    orderSummary.innerHTML = `
+        <div class="space-y-2">${html}</div>
+        <div class="text-right mt-3 pt-3 border-t-2 border-green-200">
+            <p class="text-xl font-bold text-green-700">Grand Total: ₹${total.toFixed(2)}</p>
+        </div>
+    `;
+    confirmBtn.disabled = total === 0;
+}
+
+// Update quantity on input change
+function updateQty(e){
+    const idx = e.target.dataset.idx;
+    let val = Math.max(100, Number(e.target.value)||100);
+    order[idx].qtyKg = val;
+    // Update local storage so cart/buy-now reflects change if user goes back
+    if(singleItem) { localStorage.setItem('buyNowItem', JSON.stringify(order[idx])); }
+    if(cartItems) { localStorage.setItem('buyCart', JSON.stringify(order)); }
+
+    renderSummary();
+}
+renderSummary();
+
+// Payment selection
+let selectedPayment = null;
+document.getElementById("payOnline").onclick = ()=>{selectedPayment="online"; alert("Online payment selected");};
+document.getElementById("cod").onclick = ()=>{selectedPayment="cod"; alert("COD selected");};
+
+// CSRF Token helper
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Confirm
+confirmBtn.onclick = async ()=>{
+    if(!selectedPayment) return alert("Select payment method!");
+    // FIX: Remove / 100 division (priceValue is now Price/kg)
+    const total = order.reduce((acc,i)=>acc+(i.qtyKg*(i.priceValue||0)),0);
+
+    // Placeholder for Razorpay integration
+    if(selectedPayment==="online"){
+        try {
+            // 1. Create Order on Backend
+            const response = await fetch('/api/create-order/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ amount: total })
+            });
+
+            const orderData = await response.json();
+            if (!response.ok) {
+                alert("Error creating order: " + (orderData.error || "Unknown error"));
+                return;
+            }
+
+            // 2. Initialize Razorpay
+            const options = {
+                "key": orderData.key,
+                "amount": orderData.amount,
+                "currency": orderData.currency,
+                "name": "Togari-Pro",
+                "description": "Crop Purchase",
+                "order_id": orderData.order_id,
+                "handler": async function (response) {
+                    // 3. Verify Payment on Backend
+                    const verifyResponse = await fetch('/api/verify-payment/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_signature: response.razorpay_signature
+                        })
+                    });
+
+                    if (verifyResponse.ok) {
+                        alert("Payment Successful!");
+                        localStorage.removeItem("buyCart");
+                        localStorage.removeItem("buyNowItem");
+                        localStorage.removeItem(`cart_${currentUser.email}`);
+                        window.location.href = "buyer-dashboard.html";
+                    } else {
+                        alert("Payment Verification Failed!");
+                    }
+                },
+                "prefill": {
+                    "name": currentUser.name || "",
+                    "email": currentUser.email || "",
+                    "contact": currentUser.phone || ""
+                },
+                "theme": { "color": "#16a34a" }
+            };
+
+            const rzp1 = new Razorpay(options);
+            rzp1.open();
+
+        } catch (err) {
+            console.error(err);
+            alert("Something went wrong initiating payment.");
+        }
+    } else {
+        alert(`Order placed via COD\nTotal: ₹${total.toFixed(2)}`);
+        // Clear order data
+        localStorage.removeItem("buyCart");
+        localStorage.removeItem("buyNowItem");
+        // Clear user-specific cart
+        const cartKey = `cart_${currentUser.email}`;
+        localStorage.removeItem(cartKey);
+
+        window.location.href="buyer-dashboard.html";
+    }
+};
+
+</script>
+</body>
+</html>

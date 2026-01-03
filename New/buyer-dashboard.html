@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Togari-Pro | Buyer Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+<header class="flex justify-between items-center p-4 bg-white shadow-md">
+  <div class="flex items-center space-x-3">
+    <img src="https://i.pinimg.com/736x/77/ac/fb/77acfbb1052aabd472f53b239f299ca3.jpg" alt="Togari-Pro Logo" class="w-12 h-12">
+    <h1 class="text-2xl font-bold text-green-600">Togari-Pro</h1>
+  </div>
+  <a href="marketplace.html" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">Browse Marketplace</a>
+  <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg">Logout</button>
+</header>
+
+<main class="flex flex-1 flex-col items-center mt-8 mb-8 w-full">
+
+  <div class="w-full max-w-4xl p-6 bg-white shadow-xl rounded-2xl">
+    <h2 id="welcomeText" class="text-3xl font-bold text-gray-800 mb-2">Welcome, Buyer!</h2>
+    <p class="text-gray-500 mb-6">Manage your orders and saved items.</p>
+
+    <!-- Notifications Section -->
+    <div class="bg-white p-4 rounded-xl shadow mb-8 border border-gray-200">
+        <h3 class="text-xl font-semibold mb-2 text-gray-800"><i class="fas fa-bell text-yellow-500 mr-2"></i>Notifications</h3>
+        <ul id="notificationList" class="space-y-2 text-sm text-gray-600 max-h-40 overflow-y-auto"></ul>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div class="bg-green-100 p-4 rounded-lg text-center shadow-md">
+        <p class="text-4xl font-bold text-green-700">5</p>
+        <p class="text-gray-600">Pending Orders</p>
+      </div>
+      <div class="bg-blue-100 p-4 rounded-lg text-center shadow-md">
+        <p class="text-4xl font-bold text-blue-700">12</p>
+        <p class="text-gray-600">Completed Purchases</p>
+      </div>
+      <div class="bg-yellow-100 p-4 rounded-lg text-center shadow-md">
+        <p class="text-4xl font-bold text-yellow-700">₹45,000</p>
+        <p class="text-gray-600">Total Spent</p>
+      </div>
+    </div>
+
+    <section class="mb-8">
+      <h3 class="text-xl font-semibold mb-4 border-b pb-2">Latest Orders</h3>
+      <ul class="space-y-3">
+        <li class="p-3 bg-gray-50 rounded-lg flex justify-between items-center">
+          <span>Order #20251101 - 50 Quintals Premium Toor Dal</span>
+          <span class="text-yellow-600 font-semibold">In Transit</span>
+        </li>
+        <li class="p-3 bg-gray-50 rounded-lg flex justify-between items-center">
+          <span>Order #20251025 - 10 Quintals Organic Red Toor</span>
+          <span class="text-green-600 font-semibold">Delivered</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h3 class="text-xl font-semibold mb-4 border-b pb-2">Your Current Cart</h3>
+      <ul id="cartList" class="space-y-2 text-sm">
+        <li>Loading cart...</li>
+      </ul>
+      <p id="totalPrice" class="text-lg font-bold mt-3">Total: ₹0</p>
+      <a href="cart.html" class="inline-block mt-4 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">Go to Cart</a>
+    </section>
+
+  </div>
+
+</main>
+
+<script src="sp.js"></script>
+<script>
+/* ----------------- Login and Role Check Utility ----------------- */
+async function checkLoginAndRole(requiredRole, redirectPage = 'login.html') {
+    const { data: { user } } = await window.supabase.auth.getUser();
+    if (!user) {
+        alert('You must be logged in to access your dashboard.');
+        window.location.href = redirectPage;
+        return false;
+    }
+    // Fetch role from profiles table
+    const { data: profile, error } = await window.supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', user.id)
+        .single();
+    if (error || !profile) {
+        alert('Profile not found.');
+        window.location.href = redirectPage;
+        return false;
+    }
+    if (requiredRole && profile.role !== requiredRole) {
+        alert(`Access denied. Only a ${requiredRole.charAt(0).toUpperCase() + requiredRole.slice(1)} can access this.`);
+        window.location.href = 'index.html';
+        return false;
+    }
+    return { ...user, role: profile.role, name: profile.full_name };
+}
+
+let currentUser;
+(async () => {
+    currentUser = await checkLoginAndRole('buyer');
+    if (!currentUser) return;
+    document.getElementById('welcomeText').textContent = `Welcome, ${currentUser.name || 'Buyer'}!`;
+})();
+
+/* ----------------- Dashboard Specific Logic ----------------- */
+
+  // Dummy data (can be replaced with real fetched data)
+  const crops = [
+    { name: "Premium Toor Dal (50Q)", price: 12500 },
+    { name: "Organic Red Toor (10Q)", price: 9000 }
+  ];
+
+  let cart = JSON.parse(localStorage.getItem(`cart_${currentUser.email}`) || '[]');
+
+  async function logout() {
+    if (!confirm('Are you sure you want to logout?')) {
+      return;
+    }
+    try {
+      // Sign out from Supabase
+      const { error } = await window.supabase.auth.signOut();
+      if (error) {
+        console.error('Error signing out:', error);
+        alert('Error signing out. Please try again.');
+        return;
+      }
+      // Clear local cart data
+      localStorage.removeItem(`cart_${currentUser.email}`);
+      // Redirect to login page
+      window.location.href = 'login.html';
+    } catch (err) {
+      console.error('Logout error:', err);
+      alert('An error occurred during logout.');
+    }
+  }
+
+  function renderCart() {
+    const cartList = document.getElementById('cartList');
+    const totalPriceEl = document.getElementById('totalPrice');
+    cartList.innerHTML = '';
+    if(cart.length===0){
+      cartList.innerHTML = '<li class="text-gray-500">No items in cart.</li>';
+    } else {
+      cart.forEach((item,idx)=>{
+        // Calculate item total using priceValue/100 (per kg) * qtyKg
+        const itemTotal = (item.priceValue / 100) * (item.qtyKg || 100);
+        const li = document.createElement('li');
+        li.classList.add('flex','justify-between','items-center', 'p-2', 'bg-white', 'rounded');
+        li.innerHTML = `
+          <span>${item.title} - ${item.qtyKg || 100} Kg</span>
+          <div class="flex items-center">
+            <span class="font-bold text-green-600 mr-4">₹${itemTotal.toFixed(2)}</span>
+            <button onclick="removeFromCart(${idx})" class="text-red-600 ml-2 hover:text-red-800"><i class="fa fa-trash"></i></button>
+          </div>
+        `;
+        cartList.appendChild(li);
+      });
+    }
+    const total = cart.reduce((sum,item)=>sum+(item.priceValue / 100) * (item.qtyKg || 100),0);
+    totalPriceEl.textContent = `Total: ₹${total.toFixed(2)}` ;
+    // Re-save cart (it's already in the user's key)
+    localStorage.setItem(`cart_${currentUser.email}`, JSON.stringify(cart));
+  }
+
+  function removeFromCart(idx) {
+    cart.splice(idx,1);
+    renderCart();
+  }
+
+  // Fetch Notifications
+  function fetchNotifications() {
+      fetch('/api/notifications/')
+        .then(res => res.json())
+        .then(data => {
+            const list = document.getElementById('notificationList');
+            list.innerHTML = '';
+            if(data.length === 0) list.innerHTML = '<li>No new notifications</li>';
+            data.forEach(n => {
+                const li = document.createElement('li');
+                li.className = `p-2 rounded ${n.is_read ? 'bg-gray-50' : 'bg-yellow-50 font-semibold'}`;
+                li.textContent = n.message;
+                list.appendChild(li);
+            });
+        });
+  }
+
+  renderCart();
+  fetchNotifications();
+
+</script>
+
+</body>
+</html>
